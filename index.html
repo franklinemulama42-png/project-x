@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Project X AI Studio - Create videos using artificial intelligence.">
+
+    <title>Project X AI Studio</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">X</div>
+
+                <div class="brand-text">
+                    <h2>PROJECT X</h2>
+                    <span>AI STUDIO</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+
+                <a href="#dashboard" class="nav-link active">
+                    <span class="nav-icon">⌂</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#create" class="nav-link">
+                    <span class="nav-icon">▶</span>
+                    <span>Create Video</span>
+                </a>
+
+                <a href="#projects" class="nav-link">
+                    <span class="nav-icon">▣</span>
+                    <span>My Projects</span>
+                </a>
+
+                <a href="#templates" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    <span>Templates</span>
+                </a>
+
+                <a href="#history" class="nav-link">
+                    <span class="nav-icon">◷</span>
+                    <span>History</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="plan-card">
+                    <h3>Free Plan</h3>
+                    <p>Create and manage your video projects.</p>
+                    <span>PROJECT X AI</span>
+                </div>
+
+                <a href="#settings" class="nav-link">
+                    <span class="nav-icon">⚙</span>
+                    <span>Settings</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content" id="dashboard">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="page-heading">
+                    <h2>Dashboard</h2>
+                    <p>Welcome to Project X AI Studio.</p>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <div class="user-profile">
+                        <div class="profile-avatar">X</div>
+                        <span>My Workspace</span>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- HERO SECTION -->
+            <section class="hero-section">
+
+                <div class="hero-content">
+
+                    <span class="hero-label">PROJECT X AI STUDIO</span>
+
+                    <h1>
+                        Turn Your Ideas Into
+                        <span>AI Videos.</span>
+                    </h1>
+
+                    <p>
+                        Create stunning videos using nothing
+                        more than your imagination and a text prompt.
+                    </p>
+
+                    <a href="#create" class="primary-button">
+                        Start Creating
+                        <span>→</span>
+                    </a>
+
+                </div>
+
+                <div class="hero-decoration">
+                    <div class="hero-circle"></div>
+                    <div class="hero-x">X</div>
+                </div>
+
+            </section>
+
+
+            <!-- VIDEO CREATION AREA -->
+            <section class="workspace" id="create">
+
+                <div class="creation-panel">
+
+                    <div class="section-heading">
+                        <h2>Create New Video</h2>
+                        <span class="status-indicator">Ready</span>
+                    </div>
+
+                    <label for="video-prompt">Describe Your Video</label>
+
+                    <textarea
+                        id="video-prompt"
+                        maxlength="1000"
+                        placeholder="Describe the video you want to create..."
+                    ></textarea>
+
+                    <div class="prompt-footer">
+                        <span>Be descriptive for better results.</span>
+                        <span id="character-count">0 / 1000</span>
+                    </div>
+
+                    <div class="settings-grid">
+
+                        <div class="setting-group">
+                            <label for="video-style">Video Style</label>
+
+                            <select id="video-style">
+                                <option value="realistic">Realistic</option>
+                                <option value="cinematic">Cinematic</option>
+                                <option value="animation">3D Animation</option>
+                                <option value="anime">Anime</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-group">
+                            <label for="video-duration">Duration</label>
+
+                            <select id="video-duration">
+                                <option value="5">5 Seconds</option>
+                                <option value="10">10 Seconds</option>
+                                <option value="15">15 Seconds</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-group">
+                            <label for="aspect-ratio">Aspect Ratio</label>
+
+                            <select id="aspect-ratio">
+                                <option value="16:9">16:9 Landscape</option>
+                                <option value="9:16">9:16 Portrait</option>
+                                <option value="1:1">1:1 Square</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button type="button" class="generate-button" id="generate-button">
+                        Generate Video
+                        <span>→</span>
+                    </button>
+
+                    <p class="generation-message" id="generation-message">
+                        Your video workspace is ready.
+                    </p>
+
+                </div>
+
+
+                <!-- VIDEO PREVIEW -->
+                <div class="preview-panel">
+
+                    <div class="section-heading">
+                        <h2>Video Preview</h2>
+                    </div>
+
+                    <div class="preview-screen">
+
+                        <div class="preview-placeholder">
+                            <div class="play-icon">▶</div>
+
+                            <h3>Your Video Preview</h3>
+
+                            <p>Your generated video will appear here.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="preview-actions">
+
+                        <button type="button" disabled>
+                            Download
+                        </button>
+
+                        <button type="button" disabled>
+                            Save Project
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- PROJECTS -->
+            <section class="projects-section" id="projects">
+
+                <div class="section-heading">
+                    <h2>Recent Projects</h2>
+                    <a href="#projects">View All →</a>
+                </div>
+
+                <div class="empty-projects">
+                    <div class="empty-icon">▣</div>
+
+                    <h3>No Projects Yet</h3>
+
+                    <p>
+                        Your saved video projects will appear here.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <footer class="footer">
+                <p>PROJECT X AI STUDIO</p>
+                <span>Creative Technology Platform</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
