@@ -22,72 +22,59 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const STORAGE_KEY = "projectX_savedProjects";
 
-    // CHECK REQUIRED ELEMENTS
-
     if (
-        !promptInput ||
-        !characterCount ||
-        !generateButton ||
-        !generationMessage ||
-        !videoStyle ||
-        !videoDuration ||
-        !aspectRatio ||
-        !projectList ||
-        !emptyProjects
+        !promptInput || !characterCount ||
+        !generateButton || !generationMessage ||
+        !videoStyle || !videoDuration ||
+        !aspectRatio || !projectList || !emptyProjects
     ) {
         console.error("Project X: Required elements are missing.");
         return;
     }
 
+    let projects = [];
+    let isSaving = false;
+    let draftTimer = null;
+
     // LOAD PROJECTS
 
     function loadProjects() {
-
         try {
             const stored = localStorage.getItem(STORAGE_KEY);
-
             if (!stored) return [];
 
-            const projects = JSON.parse(stored);
+            const data = JSON.parse(stored);
 
-            if (!Array.isArray(projects)) return [];
+            if (!Array.isArray(data)) return [];
 
-            return projects.filter(function (project) {
-                return (
-                    project &&
+            return data.filter(function (project) {
+                return project &&
                     typeof project.id === "string" &&
-                    typeof project.prompt === "string" &&
-                    typeof project.style === "string" &&
-                    typeof project.duration === "string" &&
-                    typeof project.aspectRatio === "string"
-                );
+                    typeof project.prompt === "string";
             });
 
         } catch (error) {
-            console.error("Project X: Could not load projects.", error);
+            console.error("Loading error:", error);
             return [];
         }
     }
 
-    let projects = loadProjects();
+    projects = loadProjects();
 
     // SAVE PROJECTS
 
     function saveProjects() {
-
         try {
             localStorage.setItem(
                 STORAGE_KEY,
                 JSON.stringify(projects)
             );
-
             return true;
 
         } catch (error) {
-            console.error("Project X: Could not save projects.", error);
+            console.error("Saving error:", error);
             generationMessage.textContent =
-                "Unable to save project. Check browser storage.";
-
+                "Saving failed. Check browser storage.";
             return false;
         }
     }
@@ -95,12 +82,89 @@ document.addEventListener("DOMContentLoaded", function () {
     // CHARACTER COUNTER
 
     function updateCharacterCount() {
-
         characterCount.textContent =
             promptInput.value.length + " / 1000";
     }
 
-    promptInput.addEventListener("input", updateCharacterCount);
+    // CREATE PROJECT
+
+    function createProject(prompt) {
+        return {
+            id: Date.now().toString() + "-" +
+                Math.random().toString(36).slice(2, 9),
+
+            prompt: prompt,
+            style: videoStyle.value,
+            duration: videoDuration.value,
+            aspectRatio: aspectRatio.value,
+            createdAt: new Date().toISOString(),
+            status: "Draft"
+        };
+    }
+
+    // AUTOMATIC DRAFT SAVING
+
+    function saveDraft() {
+
+        const prompt = promptInput.value.trim();
+
+        if (!prompt) return;
+
+        if (prompt.length < 10) return;
+
+        const existingDraft = projects.find(function (project) {
+            return project.status === "Draft" &&
+                project.isAutomaticDraft === true;
+        });
+
+        if (existingDraft) {
+
+            const oldPrompt = existingDraft.prompt;
+            const oldStyle = existingDraft.style;
+            const oldDuration = existingDraft.duration;
+            const oldRatio = existingDraft.aspectRatio;
+
+            existingDraft.prompt = prompt;
+            existingDraft.style = videoStyle.value;
+            existingDraft.duration = videoDuration.value;
+            existingDraft.aspectRatio = aspectRatio.value;
+
+            if (!saveProjects()) {
+                existingDraft.prompt = oldPrompt;
+                existingDraft.style = oldStyle;
+                existingDraft.duration = oldDuration;
+                existingDraft.aspectRatio = oldRatio;
+                return;
+            }
+
+        } else {
+
+            const draft = createProject(prompt);
+            draft.isAutomaticDraft = true;
+
+            projects.unshift(draft);
+
+            if (!saveProjects()) {
+                projects.shift();
+                return;
+            }
+        }
+
+        renderProjects();
+
+        generationMessage.textContent =
+            "Draft saved automatically.";
+    }
+
+    promptInput.addEventListener("input", function () {
+
+        updateCharacterCount();
+
+        clearTimeout(draftTimer);
+
+        draftTimer = setTimeout(saveDraft, 700);
+
+    });
 
     updateCharacterCount();
 
@@ -118,7 +182,9 @@ document.addEventListener("DOMContentLoaded", function () {
             card.className = "project-card";
 
             const title = document.createElement("h3");
-            title.textContent = project.prompt.slice(0, 45) +
+
+            title.textContent =
+                project.prompt.slice(0, 45) +
                 (project.prompt.length > 45 ? "..." : "");
 
             const description = document.createElement("p");
@@ -128,11 +194,16 @@ document.addEventListener("DOMContentLoaded", function () {
             meta.className = "project-meta";
 
             meta.textContent =
-                project.style + " | " +
-                project.duration + " seconds | " +
-                project.aspectRatio;
+                (project.style || "Default") + " | " +
+                (project.duration || "N/A") + " seconds | " +
+                (project.aspectRatio || "N/A");
+
+            const status = document.createElement("p");
+            status.textContent = "Status: " +
+                (project.status || "Draft");
 
             const deleteButton = document.createElement("button");
+
             deleteButton.type = "button";
             deleteButton.className = "project-delete";
             deleteButton.textContent = "Delete Project";
@@ -147,6 +218,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (saveProjects()) {
                     renderProjects();
+
                     generationMessage.textContent =
                         "Project deleted successfully.";
                 } else {
@@ -154,60 +226,82 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             });
 
-            card.append(title, description, meta, deleteButton);
+            card.append(
+                title,
+                description,
+                meta,
+                status,
+                deleteButton
+            );
 
             projectList.appendChild(card);
 
         });
     }
 
-    // GENERATE / SAVE PROJECT DRAFT
+    // GENERATE / SAVE PROJECT
 
     generateButton.addEventListener("click", function () {
+
+        if (isSaving) return;
 
         const prompt = promptInput.value.trim();
 
         if (!prompt) {
             generationMessage.textContent =
                 "Please enter a video description.";
-
             promptInput.focus();
             return;
         }
 
-        if (prompt.length < 10) {
+        if (prompt.length < 10 || prompt.length > 1000) {
             generationMessage.textContent =
-                "Please enter at least 10 characters.";
-
+                "Your prompt must contain 10 to 1000 characters.";
             promptInput.focus();
             return;
         }
 
-        const project = {
-            id: Date.now().toString() + "-" +
-                Math.random().toString(36).slice(2, 9),
+        isSaving = true;
+        generateButton.disabled = true;
 
-            prompt: prompt,
-            style: videoStyle.value,
-            duration: videoDuration.value,
-            aspectRatio: aspectRatio.value,
-            createdAt: new Date().toISOString(),
-            status: "Draft"
-        };
+        clearTimeout(draftTimer);
 
-        projects.unshift(project);
+        const automaticDraft = projects.find(function (project) {
+            return project.status === "Draft" &&
+                project.isAutomaticDraft === true &&
+                project.prompt === prompt;
+        });
 
-        if (!saveProjects()) {
-            projects.shift();
-            return;
+        if (automaticDraft) {
+
+            automaticDraft.isAutomaticDraft = false;
+
+        } else {
+
+            const project = createProject(prompt);
+            projects.unshift(project);
         }
 
-        renderProjects();
+        if (saveProjects()) {
 
-        generationMessage.textContent =
-            "Project saved successfully. AI video generation is not connected yet.";
+            renderProjects();
 
-        console.log("Project saved:", project);
+            generationMessage.textContent =
+                "Project saved successfully. AI video generation is not connected yet.";
+
+            console.log("Project saved successfully.");
+
+        } else {
+
+            if (automaticDraft) {
+                automaticDraft.isAutomaticDraft = true;
+            } else {
+                projects.shift();
+            }
+        }
+
+        isSaving = false;
+        generateButton.disabled = false;
 
     });
 
@@ -237,6 +331,6 @@ document.addEventListener("DOMContentLoaded", function () {
     generationMessage.textContent =
         "Your video workspace is ready.";
 
-    console.log("Project X AI Studio initialized successfully.");
+    console.log("Project X AI initialized successfully.");
 
 });
