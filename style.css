@@ -704,3 +704,57 @@ textarea::placeholder {
     }
 
 }
+
+
+/* =====================================
+   PROJECT X - SAVED PROJECTS
+===================================== */
+
+.project-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 18px;
+}
+
+.project-card {
+    background: #f8faff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 0;
+}
+
+.project-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.project-card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.project-meta {
+    font-size: 11px;
+    color: var(--blue);
+    margin-bottom: 14px;
+}
+
+.project-delete {
+    padding: 9px 13px;
+    border: 1px solid #f0caca;
+    background: #fff5f5;
+    color: #c03939;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.project-delete:hover {
+    background: #ffe5e5;
+}
